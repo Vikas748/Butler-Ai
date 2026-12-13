@@ -31,7 +31,7 @@ Guest message: """${rawMessage}"""`;
 
 const parseGuestRequestWithGemini = async ({ rawMessage, knownRooms, hintedRoomNumber }) => {
     const apiKey = process.env.GEMINI_API_KEY || GEMINI_API_KEY;
-    const model = process.env.GEMINI_MODEL || GEMINI_MODEL || 'gemini-2.5-flash';
+    const model = process.env.GEMINI_MODEL || GEMINI_MODEL || 'gemini-3.1-flash-lite';
 
     if (!apiKey) {
         throw new Error('GEMINI_API_KEY is not configured');
