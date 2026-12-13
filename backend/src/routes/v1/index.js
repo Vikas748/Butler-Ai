@@ -4,6 +4,7 @@ const { RequestValidators } = require('../../middlewares');
 const RoomController = require('../../controllers/room-controller');
 const TaskController = require('../../controllers/task-controller');
 const RequestController = require('../../controllers/request-controller');
+const EventController = require('../../controllers/event-controller');
 
 const router = express.Router();
 
@@ -29,5 +30,7 @@ router.patch('/tasks/:id/complete', TaskController.complete);
 router.get('/requests', RequestController.getAll);
 router.post('/requests', RequestValidators.validateCreateGuestRequest, RequestController.create);
 router.patch('/requests/:id/resolve', RequestController.resolve);
+
+router.post('/events', EventController.ingest);
 
 module.exports = router;
