@@ -3,17 +3,33 @@
 const fs = require('fs');
 const path = require('path');
 const Sequelize = require('sequelize');
+require('../config/serverConfig');
+
 const basename = path.basename(__filename);
 const env = process.env.NODE_ENV || 'development';
 const config = require(__dirname + '/../config/config.json')[env];
 const db = {};
 
-const storage = process.env.DB_STORAGE && env !== 'test' ? process.env.DB_STORAGE : config.storage;
+let sequelize;
+if (process.env.DATABASE_URL && env !== 'test') {
+    const useSsl = process.env.DB_SSL !== 'false';
+    sequelize = new Sequelize(process.env.DATABASE_URL, {
+        dialect: 'postgres',
+        logging: false,
+        dialectOptions: useSsl
+            ? { ssl: { require: true, rejectUnauthorized: false } }
+            : {}
+    });
+} else {
+    const storage = process.env.DB_STORAGE && env !== 'test'
+        ? process.env.DB_STORAGE
+        : config.storage;
 
-const sequelize = new Sequelize({
-    ...config,
-    storage
-});
+    sequelize = new Sequelize({
+        ...config,
+        storage
+    });
+}
 
 fs
     .readdirSync(__dirname)

@@ -36,6 +36,17 @@ cd backend
 npm test
 ```
 
+## Deployment (Render + Free Postgres)
+
+`render.yaml` is included for one-service deployment (Express serves both `/api/v1/*` and the built React frontend):
+1. Push this repo to GitHub.
+2. Create a free PostgreSQL database (e.g. Neon) and copy its `DATABASE_URL`.
+3. Create a Web Service (or Blueprint) on Render from this repo and set:
+   - `GEMINI_API_KEY`
+   - `DATABASE_URL`
+   - `GEMINI_MODEL=gemini-3.1-flash-lite`
+4. On startup, tables and the 10 initial rooms (`101`–`205`) are seeded automatically if empty.
+
 ## Main API Endpoints (`/api/v1`)
 
 - `GET /rooms` — List rooms grouped by status (`arrivingToday` rooms first)

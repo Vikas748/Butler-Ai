@@ -7,6 +7,7 @@ const request = require('supertest');
 const db = require('../src/models');
 const { createApp } = require('../src/index');
 const RequestService = require('../src/services/request-service');
+const { bootstrapDatabase } = require('../src/utils/bootstrap-db');
 
 const app = createApp();
 
@@ -215,5 +216,17 @@ describe('Housekeeping Board API', () => {
             1
         );
         assert.equal(room102.status, 'occupied');
+    });
+
+    it('bootstraps 10 initial rooms idempotently when database is empty', async () => {
+        await db.sequelize.sync({ force: true });
+        await bootstrapDatabase();
+        await bootstrapDatabase();
+
+        const rooms = await db.Room.findAll();
+        assert.equal(rooms.length, 10);
+        assert.ok(rooms.some((r) => r.roomNumber === '101'));
+        assert.ok(rooms.some((r) => r.roomNumber === '102'));
+        assert.ok(rooms.some((r) => r.roomNumber === '103'));
     });
 });
