@@ -1,4 +1,12 @@
-import { CheckCircle2, Clock, LogOut, StickyNote, User, ChevronRight } from 'lucide-react';
+import {
+  CheckCircle2,
+  ChevronRight,
+  ClipboardList,
+  Clock,
+  LogOut,
+  StickyNote,
+  User
+} from 'lucide-react';
 
 const STATUS_STYLE = {
   occupied: {
@@ -54,7 +62,7 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
     >
       {/* Top row */}
       <div className="flex items-start justify-between gap-2">
-        <div>
+        <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-base font-bold tracking-tight text-stone-900">
               Room {room.roomNumber}
@@ -66,7 +74,7 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-xs text-stone-500">
+          <p className="mt-0.5 truncate text-xs text-stone-500">
             Floor {room.floor} · {room.type}
           </p>
         </div>
@@ -80,7 +88,7 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
 
       {/* Guest + Cleaner */}
       <div className="mt-3 flex items-center justify-between gap-2 text-xs">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex min-w-0 items-center gap-2">
           {room.guestName ? (
             <span className="inline-flex items-center gap-1.5 truncate font-medium text-stone-800">
               <User className="h-3.5 w-3.5 shrink-0 text-stone-400" />
@@ -107,30 +115,31 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
         )}
       </div>
 
-      {/* Pending Tasks Preview */}
-      {pendingTasks.length > 0 && (
-        <ul className="mt-3 space-y-1.5 border-t border-stone-100 pt-2.5">
-          {pendingTasks.slice(0, 2).map((task) => (
-            <li key={task.id} className="flex items-center gap-2 text-xs text-stone-700">
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
-              <span className="truncate">{task.title}</span>
-            </li>
-          ))}
-          {pendingTasks.length > 2 && (
-            <li className="text-[11px] font-medium text-stone-400 pl-3.5">
-              +{pendingTasks.length - 2} more tasks
-            </li>
+      {/* Compact single-line summary strip (keeps cards uniform) */}
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">
+        <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+          <ClipboardList className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+          {pendingTasks.length > 0 ? (
+            <span className="truncate font-medium text-stone-700">
+              {pendingTasks.length === 1
+                ? pendingTasks[0].title
+                : `${pendingTasks.length} pending tasks`}
+            </span>
+          ) : (
+            <span className="text-stone-400">No pending tasks</span>
           )}
-        </ul>
-      )}
+        </span>
 
-      {/* Room Note */}
-      {room.notes && (
-        <div className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-stone-50 px-2.5 py-2 text-xs text-stone-600">
-          <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stone-400" />
-          <p className="line-clamp-2">{room.notes}</p>
-        </div>
-      )}
+        {room.notes && (
+          <span
+            title={room.notes}
+            className="inline-flex shrink-0 items-center gap-1 rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-stone-600 ring-1 ring-inset ring-stone-200"
+          >
+            <StickyNote className="h-3 w-3 text-stone-400" />
+            Note
+          </span>
+        )}
+      </div>
 
       {/* Quick Action Footer */}
       <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-100 pt-2.5">

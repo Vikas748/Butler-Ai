@@ -353,7 +353,7 @@ export default function App() {
             ))}
           </div>
         ) : (
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-3 md:items-start">
             {STATUS_COLUMNS.map((col) => {
               const columnRooms = filteredGrouped[col.key] || [];
               const visibleOnMobile = mobileTab === col.key ? 'block' : 'hidden md:block';
