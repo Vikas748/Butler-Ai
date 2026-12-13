@@ -1,0 +1,27 @@
+{
+  "name": "butler-housekeeping-backend",
+  "version": "1.0.0",
+  "description": "Housekeeping board REST API",
+  "main": "src/index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "npx nodemon src/index.js",
+    "dev": "npx nodemon src/index.js",
+    "serve": "node src/index.js",
+    "migrate": "npx sequelize-cli db:migrate",
+    "seed": "npx sequelize-cli db:seed:all",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "sequelize": "^6.37.7",
+    "sqlite3": "^5.1.7"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.9",
+    "sequelize-cli": "^6.6.3",
+    "supertest": "^7.1.0"
+  }
+}
