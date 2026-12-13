@@ -6,13 +6,38 @@ const { PORT } = require('./config/serverConfig');
 const ApiRoutes = require('./routes/index');
 const { bootstrapDatabase } = require('./utils/bootstrap-db');
 
+let bootstrapPromise = null;
+
+const ensureBootstrapped = async () => {
+    if (!bootstrapPromise) {
+        bootstrapPromise = bootstrapDatabase().catch((err) => {
+            bootstrapPromise = null;
+            throw err;
+        });
+    }
+    await bootstrapPromise;
+};
+
 const createApp = () => {
     const app = express();
     app.use(cors({ origin: process.env.CORS_ORIGIN || '*' }));
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
 
-    app.use('/api', ApiRoutes);
+    app.use(
+        '/api',
+        async (req, res, next) => {
+            if (process.env.VERCEL && process.env.NODE_ENV !== 'test') {
+                try {
+                    await ensureBootstrapped();
+                } catch (err) {
+                    return next(err);
+                }
+            }
+            return next();
+        },
+        ApiRoutes
+    );
 
     const frontendDist = path.resolve(__dirname, '../../frontend/dist');
     const frontendIndex = path.join(frontendDist, 'index.html');
@@ -30,7 +55,7 @@ const createApp = () => {
 };
 
 const setupAndStartServer = async () => {
-    await bootstrapDatabase();
+    await ensureBootstrapped();
     const app = createApp();
     app.listen(PORT, () => {
         console.log(`Server started on PORT ${PORT}`);
@@ -44,4 +69,7 @@ if (require.main === module) {
     });
 }
 
-module.exports = { createApp };
+const app = createApp();
+app.createApp = createApp;
+
+module.exports = app;
