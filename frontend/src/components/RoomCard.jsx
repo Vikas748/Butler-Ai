@@ -1,73 +1,168 @@
-import { Clock, ClipboardList, User, Sparkles } from 'lucide-react';
+import { CheckCircle2, Clock, LogOut, StickyNote, User, ChevronRight } from 'lucide-react';
 
-const STATUS_BADGES = {
-  occupied: 'bg-sky-50 text-sky-700 border-sky-200',
-  dirty: 'bg-amber-50 text-amber-800 border-amber-200',
-  ready: 'bg-emerald-50 text-emerald-700 border-emerald-200'
+const STATUS_STYLE = {
+  occupied: {
+    pill: 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200/80',
+    accent: 'border-l-sky-500'
+  },
+  dirty: {
+    pill: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/80',
+    accent: 'border-l-amber-500'
+  },
+  ready: {
+    pill: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80',
+    accent: 'border-l-emerald-500'
+  }
 };
 
-export default function RoomCard({ room, onSelect }) {
+const CLEANER_COLORS = {
+  Meera: 'bg-violet-100 text-violet-700',
+  Rohan: 'bg-sky-100 text-sky-700',
+  Asha: 'bg-emerald-100 text-emerald-700'
+};
+
+export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) {
   const pendingTasks = (room.tasks || []).filter((t) => t.status === 'pending');
+  const style = STATUS_STYLE[room.status] || {
+    pill: 'bg-stone-100 text-stone-700',
+    accent: 'border-l-stone-300'
+  };
+  const isBusy = busyRoomId === room.id;
+
+  const initials = room.assignedCleaner
+    ? room.assignedCleaner.slice(0, 2).toUpperCase()
+    : null;
+  const avatarColor = CLEANER_COLORS[room.assignedCleaner] || 'bg-stone-200 text-stone-700';
+
+  const handleQuickClick = (e, action) => {
+    e.stopPropagation();
+    onQuickAction(room.id, action);
+  };
 
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(room)}
-      className="w-full text-left rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-slate-300 hover:shadow-sm active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-slate-900"
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onSelect(room);
+        }
+      }}
+      className={`group relative cursor-pointer rounded-2xl border border-stone-200/90 border-l-4 ${style.accent} bg-white p-4 shadow-xs transition duration-150 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-stone-900`}
     >
+      {/* Top row */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <div className="flex items-center gap-2">
-            <span className="text-lg font-semibold tracking-tight text-slate-900">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-base font-bold tracking-tight text-stone-900">
               Room {room.roomNumber}
             </span>
             {room.arrivingToday && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-900">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-900">
                 <Clock className="h-3 w-3" />
                 Arriving today
               </span>
             )}
           </div>
-          <p className="mt-0.5 text-xs text-slate-500">
+          <p className="mt-0.5 text-xs text-stone-500">
             Floor {room.floor} · {room.type}
           </p>
         </div>
 
         <span
-          className={`shrink-0 rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${
-            STATUS_BADGES[room.status] || 'bg-slate-100 text-slate-700 border-slate-200'
-          }`}
+          className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-semibold capitalize ${style.pill}`}
         >
           {room.status}
         </span>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600">
-        {room.guestName && (
-          <span className="inline-flex items-center gap-1.5 font-medium text-slate-800">
-            <User className="h-3.5 w-3.5 text-slate-400" />
-            {room.guestName}
+      {/* Guest + Cleaner */}
+      <div className="mt-3 flex items-center justify-between gap-2 text-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          {room.guestName ? (
+            <span className="inline-flex items-center gap-1.5 truncate font-medium text-stone-800">
+              <User className="h-3.5 w-3.5 shrink-0 text-stone-400" />
+              <span className="truncate">{room.guestName}</span>
+            </span>
+          ) : (
+            <span className="text-stone-400">Vacant</span>
+          )}
+        </div>
+
+        {room.assignedCleaner ? (
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-stone-100 py-0.5 pl-1 pr-2.5 text-xs font-medium text-stone-700">
+            <span
+              className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${avatarColor}`}
+            >
+              {initials}
+            </span>
+            {room.assignedCleaner}
           </span>
-        )}
-
-        <span className="inline-flex items-center gap-1.5">
-          <Sparkles className="h-3.5 w-3.5 text-slate-400" />
-          {room.assignedCleaner ? `Cleaner: ${room.assignedCleaner}` : 'Unassigned'}
-        </span>
-
-        {pendingTasks.length > 0 && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 font-medium text-slate-700">
-            <ClipboardList className="h-3.5 w-3.5 text-slate-500" />
-            {pendingTasks.length} {pendingTasks.length === 1 ? 'task' : 'tasks'}
+        ) : (
+          <span className="shrink-0 rounded-full border border-dashed border-stone-300 px-2.5 py-0.5 text-[11px] text-stone-500">
+            Unassigned
           </span>
         )}
       </div>
 
-      {room.notes && (
-        <p className="mt-2.5 line-clamp-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">
-          {room.notes}
-        </p>
+      {/* Pending Tasks Preview */}
+      {pendingTasks.length > 0 && (
+        <ul className="mt-3 space-y-1.5 border-t border-stone-100 pt-2.5">
+          {pendingTasks.slice(0, 2).map((task) => (
+            <li key={task.id} className="flex items-center gap-2 text-xs text-stone-700">
+              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+              <span className="truncate">{task.title}</span>
+            </li>
+          ))}
+          {pendingTasks.length > 2 && (
+            <li className="text-[11px] font-medium text-stone-400 pl-3.5">
+              +{pendingTasks.length - 2} more tasks
+            </li>
+          )}
+        </ul>
       )}
-    </button>
+
+      {/* Room Note */}
+      {room.notes && (
+        <div className="mt-2.5 flex items-start gap-1.5 rounded-xl bg-stone-50 px-2.5 py-2 text-xs text-stone-600">
+          <StickyNote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-stone-400" />
+          <p className="line-clamp-2">{room.notes}</p>
+        </div>
+      )}
+
+      {/* Quick Action Footer */}
+      <div className="mt-3 flex items-center justify-between gap-2 border-t border-stone-100 pt-2.5">
+        {room.status === 'occupied' ? (
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={(e) => handleQuickClick(e, 'checkout')}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-stone-700 disabled:opacity-50"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            {isBusy ? 'Updating...' : 'Check Out'}
+          </button>
+        ) : room.status === 'dirty' ? (
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={(e) => handleQuickClick(e, 'cleaned')}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+          >
+            <CheckCircle2 className="h-3.5 w-3.5" />
+            {isBusy ? 'Updating...' : 'Mark Cleaned'}
+          </button>
+        ) : (
+          <span className="text-[11px] font-medium text-emerald-700">Ready for check-in</span>
+        )}
+
+        <span className="inline-flex items-center gap-0.5 text-xs font-medium text-stone-400 transition group-hover:text-stone-700">
+          Details
+          <ChevronRight className="h-3.5 w-3.5" />
+        </span>
+      </div>
+    </div>
   );
 }
