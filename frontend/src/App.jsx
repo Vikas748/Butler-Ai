@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Clock,
+  ExternalLink,
   LayoutGrid,
   List,
   MessageSquarePlus,
@@ -22,6 +23,7 @@ import RoomsTableView from './components/RoomsTableView';
 import TasksView from './components/TasksView';
 import RoomModal from './components/RoomModal';
 import GuestRequestModal from './components/GuestRequestModal';
+import GuestPortalView from './components/GuestPortalView';
 
 const STATUS_COLUMNS = [
   { key: 'occupied', label: 'Occupied', dot: 'bg-sky-500' },
@@ -59,6 +61,7 @@ function getFormattedToday() {
 export default function App() {
   const [rooms, setRooms] = useState([]);
   const [reviewRequests, setReviewRequests] = useState([]);
+  const [guestMode, setGuestMode] = useState(() => window.location.hash === '#guest');
   const [activeView, setActiveView] = useState('board');
   const [mobileTab, setMobileTab] = useState('dirty');
   const [searchQuery, setSearchQuery] = useState('');
@@ -204,6 +207,26 @@ export default function App() {
     }
   };
 
+  useEffect(() => {
+    const onHashChange = () => {
+      setGuestMode(window.location.hash === '#guest');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const openGuestPortal = () => {
+    window.location.hash = '#guest';
+    setGuestMode(true);
+  };
+
+  const closeGuestPortal = () => {
+    if (window.location.hash === '#guest') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setGuestMode(false);
+  };
+
   const openRoomDetails = async (room) => {
     setSelectedRoom(room);
     try {
@@ -214,10 +237,20 @@ export default function App() {
     }
   };
 
+  if (guestMode) {
+    return (
+      <GuestPortalView
+        rooms={rooms}
+        onRequestSubmitted={() => loadBoard({ silent: true })}
+        onBackToBoard={closeGuestPortal}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#FBF9F4] text-stone-900 lg:flex">
-      {/* Desktop Dark Sidebar */}
-      <aside className="hidden lg:flex lg:w-60 lg:shrink-0 lg:flex-col lg:justify-between bg-[#161513] text-stone-200 border-r border-stone-800">
+      {/* Desktop Dark Sticky Sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:justify-between lg:overflow-y-auto bg-[#161513] text-stone-200 border-r border-stone-800">
         <div>
           {/* Brand Lockup */}
           <div className="flex items-center gap-3 border-b border-stone-800/90 px-5 py-5">
@@ -266,7 +299,7 @@ export default function App() {
 
             <div>
               <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">
-                Guest AI
+                Guest Desk
               </p>
               <div className="space-y-1">
                 <button
@@ -291,6 +324,14 @@ export default function App() {
                       {reviewRequests.length}
                     </span>
                   )}
+                </button>
+                <button
+                  type="button"
+                  onClick={openGuestPortal}
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-400 transition hover:bg-white/5 hover:text-stone-200"
+                >
+                  <ExternalLink className="h-4 w-4" />
+                  Guest Portal
                 </button>
               </div>
             </div>
@@ -431,6 +472,15 @@ export default function App() {
             </div>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={openGuestPortal}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Guest Portal
+              </button>
+
               {reviewRequests.length > 0 && (
                 <button
                   type="button"

@@ -111,7 +111,7 @@ export default function GuestRequestModal({
       onClose={onClose}
       titleId="guest-request-modal-title"
       title="Guest Requests"
-      subtitle="Gemini turns guest messages into room tasks or notes. Anything unclear goes to review."
+      subtitle="Guest messages are turned into room tasks or notes. Anything unclear goes to staff review."
     >
       <div className="space-y-4">
         {/* Tabs */}
@@ -197,7 +197,7 @@ export default function GuestRequestModal({
               className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#B18E42] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9C7B34] disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
-              {submitting ? 'Processing...' : 'Send to Housekeeping AI'}
+              {submitting ? 'Processing...' : 'Submit Guest Request'}
             </button>
 
             {feedback && (
