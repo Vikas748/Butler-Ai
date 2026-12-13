@@ -50,8 +50,22 @@ const validateCreateTask = (req, res, next) => {
     return next();
 };
 
+const validateCreateGuestRequest = (req, res, next) => {
+    const { message } = req.body;
+    if (!message || typeof message !== 'string' || !message.trim()) {
+        return res.status(ClientErrorCodes.BAD_REQUEST).json({
+            data: {},
+            success: false,
+            message: 'Guest request message is required',
+            err: 'Missing message field'
+        });
+    }
+    return next();
+};
+
 module.exports = {
     validateRoomFilter,
     validateAssignCleaner,
-    validateCreateTask
+    validateCreateTask,
+    validateCreateGuestRequest
 };

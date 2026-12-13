@@ -3,6 +3,7 @@ const { SuccessCodes } = require('../../utils/error-codes');
 const { RequestValidators } = require('../../middlewares');
 const RoomController = require('../../controllers/room-controller');
 const TaskController = require('../../controllers/task-controller');
+const RequestController = require('../../controllers/request-controller');
 
 const router = express.Router();
 
@@ -24,5 +25,9 @@ router.post('/rooms/:id/cleaned', RoomController.markCleaned);
 router.get('/tasks', TaskController.getAll);
 router.post('/tasks', RequestValidators.validateCreateTask, TaskController.create);
 router.patch('/tasks/:id/complete', TaskController.complete);
+
+router.get('/requests', RequestController.getAll);
+router.post('/requests', RequestValidators.validateCreateGuestRequest, RequestController.create);
+router.patch('/requests/:id/resolve', RequestController.resolve);
 
 module.exports = router;
