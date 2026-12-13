@@ -258,18 +258,18 @@ export default function App() {
         <div>
           {/* Brand Lockup */}
           <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00BB7F] text-[#042117] shadow-xs">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#D4B062] text-[#16130C] shadow-xs">
               <BedDouble className="h-4 w-4" />
             </div>
             <div>
               <p className="text-sm font-bold tracking-tight text-white">Butler</p>
-              <p className="text-[11px] text-slate-400">Housekeeping Ops</p>
+              <p className="text-[11px] text-stone-400">Housekeeping Ops</p>
             </div>
           </div>
 
           <div className="px-3 py-5 space-y-6">
             <div>
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">
                 Workspace
               </p>
               <nav className="space-y-1">
@@ -282,8 +282,8 @@ export default function App() {
                       onClick={() => setActiveView(key)}
                       className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                         active
-                          ? 'bg-[#00BB7F]/15 text-[#00D294] ring-1 ring-inset ring-[#00BB7F]/30'
-                          : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
+                          ? 'bg-[#D4B062]/15 text-[#E6C987] ring-1 ring-inset ring-[#D4B062]/30'
+                          : 'text-stone-400 hover:bg-white/5 hover:text-stone-200'
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
@@ -345,12 +345,12 @@ export default function App() {
         {/* Bottom Staff Footer */}
         <div className="border-t border-white/10 px-4 py-4">
           <div className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#00BB7F]/20 text-xs font-bold text-[#00D294]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D4B062]/20 text-xs font-bold text-[#E6C987]">
               HK
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-white">Floor Supervisor</p>
-              <p className="truncate text-[11px] text-slate-400">{rooms.length} Rooms Active</p>
+              <p className="truncate text-[11px] text-stone-400">{rooms.length} Rooms Active</p>
             </div>
           </div>
         </div>
