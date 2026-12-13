@@ -24,6 +24,7 @@ import TasksView from './components/TasksView';
 import RoomModal from './components/RoomModal';
 import GuestRequestModal from './components/GuestRequestModal';
 import GuestPortalView from './components/GuestPortalView';
+import ThemeToggle from './components/ThemeToggle';
 
 const STATUS_COLUMNS = [
   { key: 'occupied', label: 'Occupied', dot: 'bg-sky-500' },
@@ -114,6 +115,26 @@ export default function App() {
   useEffect(() => {
     loadBoard();
   }, [loadBoard]);
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setGuestMode(window.location.hash === '#guest');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  const openGuestPortal = () => {
+    window.location.hash = '#guest';
+    setGuestMode(true);
+  };
+
+  const closeGuestPortal = () => {
+    if (window.location.hash === '#guest') {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+    setGuestMode(false);
+  };
 
   const filteredRooms = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -207,26 +228,6 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    const onHashChange = () => {
-      setGuestMode(window.location.hash === '#guest');
-    };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
-  }, []);
-
-  const openGuestPortal = () => {
-    window.location.hash = '#guest';
-    setGuestMode(true);
-  };
-
-  const closeGuestPortal = () => {
-    if (window.location.hash === '#guest') {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search);
-    }
-    setGuestMode(false);
-  };
-
   const openRoomDetails = async (room) => {
     setSelectedRoom(room);
     try {
@@ -248,24 +249,27 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FBF9F4] text-stone-900 lg:flex">
-      {/* Desktop Dark Sticky Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:justify-between lg:overflow-y-auto bg-[#161513] text-stone-200 border-r border-stone-800">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] lg:flex">
+      {/* Desktop Sticky Sidebar */}
+      <aside
+        style={{ backgroundColor: 'var(--bg-sidebar)' }}
+        className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-60 lg:shrink-0 lg:flex-col lg:justify-between lg:overflow-y-auto text-slate-200 border-r border-white/10"
+      >
         <div>
           {/* Brand Lockup */}
-          <div className="flex items-center gap-3 border-b border-stone-800/90 px-5 py-5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#B18E42] text-white shadow-xs">
+          <div className="flex items-center gap-3 border-b border-white/10 px-5 py-5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#00BB7F] text-[#042117] shadow-xs">
               <BedDouble className="h-4 w-4" />
             </div>
             <div>
-              <p className="text-sm font-bold tracking-tight text-white">Butler AI</p>
-              <p className="text-[11px] text-stone-400">Housekeeping Ops</p>
+              <p className="text-sm font-bold tracking-tight text-white">Butler</p>
+              <p className="text-[11px] text-slate-400">Housekeeping Ops</p>
             </div>
           </div>
 
           <div className="px-3 py-5 space-y-6">
             <div>
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 Workspace
               </p>
               <nav className="space-y-1">
@@ -278,8 +282,8 @@ export default function App() {
                       onClick={() => setActiveView(key)}
                       className={`w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
                         active
-                          ? 'bg-[#2A261E] text-[#E6C987]'
-                          : 'text-stone-400 hover:bg-white/5 hover:text-stone-200'
+                          ? 'bg-[#00BB7F]/15 text-[#00D294] ring-1 ring-inset ring-[#00BB7F]/30'
+                          : 'text-slate-400 hover:bg-white/5 hover:text-slate-200'
                       }`}
                     >
                       <span className="flex items-center gap-2.5">
@@ -287,7 +291,7 @@ export default function App() {
                         {label}
                       </span>
                       {key === 'tasks' && stats.pendingTasks > 0 && (
-                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-stone-200">
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-slate-200">
                           {stats.pendingTasks}
                         </span>
                       )}
@@ -298,14 +302,14 @@ export default function App() {
             </div>
 
             <div>
-              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-stone-500">
+              <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-500">
                 Guest Desk
               </p>
               <div className="space-y-1">
                 <button
                   type="button"
                   onClick={() => setRequestModal({ open: true, tab: 'submit' })}
-                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-400 transition hover:bg-white/5 hover:text-stone-200"
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-slate-200"
                 >
                   <MessageSquarePlus className="h-4 w-4" />
                   New Request
@@ -313,7 +317,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setRequestModal({ open: true, tab: 'review' })}
-                  className="w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-stone-400 transition hover:bg-white/5 hover:text-stone-200"
+                  className="w-full flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-slate-200"
                 >
                   <span className="flex items-center gap-2.5">
                     <AlertTriangle className="h-4 w-4" />
@@ -328,10 +332,10 @@ export default function App() {
                 <button
                   type="button"
                   onClick={openGuestPortal}
-                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-stone-400 transition hover:bg-white/5 hover:text-stone-200"
+                  className="w-full flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-400 transition hover:bg-white/5 hover:text-slate-200"
                 >
                   <ExternalLink className="h-4 w-4" />
-                  Guest Portal
+                  Guest QR View
                 </button>
               </div>
             </div>
@@ -339,14 +343,14 @@ export default function App() {
         </div>
 
         {/* Bottom Staff Footer */}
-        <div className="border-t border-stone-800/90 px-4 py-4">
+        <div className="border-t border-white/10 px-4 py-4">
           <div className="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#B18E42]/20 text-xs font-bold text-[#E6C987]">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#00BB7F]/20 text-xs font-bold text-[#00D294]">
               HK
             </div>
             <div className="min-w-0">
               <p className="truncate text-xs font-semibold text-white">Floor Supervisor</p>
-              <p className="truncate text-[11px] text-stone-400">{rooms.length} Rooms Active</p>
+              <p className="truncate text-[11px] text-slate-400">{rooms.length} Rooms Active</p>
             </div>
           </div>
         </div>
@@ -354,18 +358,21 @@ export default function App() {
 
       {/* Main Content */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Utility Bar */}
-        <header className="sticky top-0 z-20 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+        {/* Top Utility Navbar */}
+        <header
+          style={{ backgroundColor: 'var(--bg-header)' }}
+          className="sticky top-0 z-20 border-b border-[var(--border-subtle)] backdrop-blur-md"
+        >
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#161513] text-white lg:hidden">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[var(--brand)] text-[var(--brand-text)] lg:hidden">
                 <BedDouble className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-stone-800">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
                   Butler Grand Hotel
                 </p>
-                <p className="text-[11px] text-stone-500">
+                <p className="text-[11px] text-[var(--text-secondary)]">
                   Housekeeping &amp; Room Turnover Board
                 </p>
               </div>
@@ -374,11 +381,20 @@ export default function App() {
             <div className="flex items-center gap-2">
               {/* Online / Offline status pill */}
               <span
-                className={`hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium ${
+                style={
                   isOnline
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                    : 'border-rose-200 bg-rose-50 text-rose-700'
-                }`}
+                    ? {
+                        backgroundColor: 'var(--ready-bg)',
+                        color: 'var(--ready-text)',
+                        borderColor: 'var(--ready-ring)'
+                      }
+                    : {
+                        backgroundColor: 'var(--danger-bg)',
+                        color: 'var(--danger-text)',
+                        borderColor: 'var(--danger-border)'
+                      }
+                }
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium"
               >
                 {isOnline ? (
                   <>
@@ -393,29 +409,34 @@ export default function App() {
                 )}
               </span>
 
+              {/* Day / Night Theme Toggle */}
+              <ThemeToggle />
+
               {/* Notification Bell (opens Review Queue) */}
               <button
                 type="button"
                 onClick={() => setRequestModal({ open: true, tab: 'review' })}
                 aria-label="Open guest request notifications"
-                className="relative rounded-xl border border-stone-200 bg-white p-2 text-stone-600 transition hover:bg-stone-50"
+                className="relative rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
               >
                 <Bell className="h-4 w-4" />
                 {reviewRequests.length > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-600 px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-amber-500 px-1 text-[10px] font-bold text-white">
                     {reviewRequests.length}
                   </span>
                 )}
               </button>
 
               {/* Live Date Pill */}
-              <div className="hidden sm:flex items-center gap-2 rounded-xl border border-stone-200 bg-[#FBF9F4] px-3 py-1.5 text-xs">
-                <Calendar className="h-3.5 w-3.5 text-[#B18E42]" />
+              <div className="hidden sm:flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs">
+                <Calendar className="h-3.5 w-3.5 text-[var(--brand)]" />
                 <div className="leading-tight">
-                  <span className="block text-[9px] font-semibold uppercase tracking-wider text-stone-400">
+                  <span className="block text-[9px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
                     Today
                   </span>
-                  <span className="font-semibold text-stone-800">{getFormattedToday()}</span>
+                  <span className="font-semibold text-[var(--text-primary)]">
+                    {getFormattedToday()}
+                  </span>
                 </div>
               </div>
 
@@ -424,7 +445,7 @@ export default function App() {
                 onClick={() => loadBoard({ silent: true })}
                 disabled={refreshing}
                 aria-label="Refresh board"
-                className="rounded-xl border border-stone-200 bg-white p-2 text-stone-600 transition hover:bg-stone-50 disabled:opacity-50"
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] disabled:opacity-50"
               >
                 <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
               </button>
@@ -432,8 +453,8 @@ export default function App() {
           </div>
 
           {/* Mobile Navigation Bar */}
-          <div className="border-t border-stone-100 px-4 py-2 lg:hidden">
-            <div className="grid grid-cols-3 gap-1 rounded-xl bg-stone-100 p-1">
+          <div className="border-t border-[var(--border-subtle)] px-4 py-2 lg:hidden">
+            <div className="grid grid-cols-3 gap-1 rounded-xl bg-[var(--bg-subtle)] p-1">
               {NAV_ITEMS.map(({ key, label, icon: Icon }) => {
                 const active = activeView === key;
                 return (
@@ -443,8 +464,8 @@ export default function App() {
                     onClick={() => setActiveView(key)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition ${
                       active
-                        ? 'bg-[#161513] text-white shadow-xs'
-                        : 'text-stone-600 hover:text-stone-900'
+                        ? 'bg-[var(--brand)] text-[var(--brand-text)] shadow-xs'
+                        : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -457,37 +478,42 @@ export default function App() {
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 space-y-5 px-4 py-5 sm:px-6">
-          {/* Hero Greeting + Primary Gold CTA */}
+          {/* Hero Greeting + Primary Emerald CTA */}
           <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-stone-400">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[var(--brand-soft-text)]">
                 Housekeeping Overview
               </p>
-              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-stone-900">
+              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {getGreeting()}, Team
               </h1>
-              <p className="text-xs text-stone-500">
+              <p className="text-xs text-[var(--text-secondary)]">
                 Tap any room to assign a cleaner, check out a guest, or complete tasks.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={openGuestPortal}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-xs font-semibold text-stone-700 transition hover:bg-stone-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Guest Portal
+                Guest QR View
               </button>
 
               {reviewRequests.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setRequestModal({ open: true, tab: 'review' })}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2.5 text-xs font-semibold text-amber-900 transition hover:bg-amber-100"
+                  style={{
+                    backgroundColor: 'var(--dirty-bg)',
+                    color: 'var(--dirty-text)',
+                    borderColor: 'var(--dirty-ring)'
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition hover:opacity-90"
                 >
-                  <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
+                  <AlertTriangle className="h-3.5 w-3.5" />
                   {reviewRequests.length} needs review
                 </button>
               )}
@@ -495,7 +521,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setRequestModal({ open: true, tab: 'submit' })}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#B18E42] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#9C7B34] sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-xs font-semibold text-[var(--brand-text)] shadow-xs transition hover:bg-[var(--brand-hover)] sm:text-sm"
               >
                 <MessageSquarePlus className="h-4 w-4" />
                 <span>+ Guest Request</span>
@@ -504,12 +530,19 @@ export default function App() {
           </section>
 
           {error && (
-            <div className="flex items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+            <div
+              style={{
+                backgroundColor: 'var(--danger-bg)',
+                color: 'var(--danger-text)',
+                borderColor: 'var(--danger-border)'
+              }}
+              className="flex items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-sm"
+            >
               <span>{error}</span>
               <button
                 type="button"
                 onClick={() => loadBoard()}
-                className="rounded-xl border border-rose-200 bg-white px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-semibold text-[var(--text-primary)]"
               >
                 Retry
               </button>
@@ -524,16 +557,20 @@ export default function App() {
                 setActiveView('board');
                 setMobileTab('dirty');
               }}
-              className="rounded-2xl border border-stone-200/80 border-t-[3px] border-t-amber-500 bg-white p-3.5 text-left shadow-xs transition hover:shadow-sm"
+              className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-amber-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-stone-500">Dirty Rooms</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Dirty Rooms</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-500">
                   <Sparkles className="h-3.5 w-3.5" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-stone-900">{stats.dirty}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-amber-700">Needs turnover</p>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                {stats.dirty}
+              </p>
+              <p style={{ color: 'var(--dirty-text)' }} className="mt-0.5 text-[11px] font-medium">
+                Needs turnover
+              </p>
             </button>
 
             <button
@@ -542,16 +579,20 @@ export default function App() {
                 setActiveView('board');
                 setMobileTab('occupied');
               }}
-              className="rounded-2xl border border-stone-200/80 border-t-[3px] border-t-sky-500 bg-white p-3.5 text-left shadow-xs transition hover:shadow-sm"
+              className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-sky-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-stone-500">Occupied</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Occupied</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-500">
                   <BedDouble className="h-3.5 w-3.5" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-stone-900">{stats.occupied}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-sky-700">Active guests</p>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                {stats.occupied}
+              </p>
+              <p style={{ color: 'var(--occupied-text)' }} className="mt-0.5 text-[11px] font-medium">
+                Active guests
+              </p>
             </button>
 
             <button
@@ -560,16 +601,20 @@ export default function App() {
                 setActiveView('board');
                 setMobileTab('ready');
               }}
-              className="rounded-2xl border border-stone-200/80 border-t-[3px] border-t-emerald-500 bg-white p-3.5 text-left shadow-xs transition hover:shadow-sm"
+              className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-emerald-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-stone-500">Ready</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Ready</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-500">
                   <CheckCircle2 className="h-3.5 w-3.5" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-stone-900">{stats.ready}</p>
-              <p className="mt-0.5 text-[11px] font-medium text-emerald-700">Ready for check-in</p>
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                {stats.ready}
+              </p>
+              <p style={{ color: 'var(--ready-text)' }} className="mt-0.5 text-[11px] font-medium">
+                Ready for check-in
+              </p>
             </button>
 
             <button
@@ -578,49 +623,53 @@ export default function App() {
                 setActiveView('board');
                 setQuickFilter(quickFilter === 'arriving' ? 'all' : 'arriving');
               }}
-              className="rounded-2xl border border-stone-200/80 border-t-[3px] border-t-violet-500 bg-white p-3.5 text-left shadow-xs transition hover:shadow-sm"
+              className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-violet-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-stone-500">Arriving Today</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-50 text-violet-600">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">
+                  Arriving Today
+                </span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-violet-500/15 text-violet-500">
                   <Clock className="h-3.5 w-3.5" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-stone-900">
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {stats.arrivingToday}
               </p>
-              <p className="mt-0.5 text-[11px] font-medium text-violet-700">Priority rooms</p>
+              <p className="mt-0.5 text-[11px] font-medium text-violet-500">Priority rooms</p>
             </button>
 
             <button
               type="button"
               onClick={() => setActiveView('tasks')}
-              className="col-span-2 sm:col-span-1 rounded-2xl border border-stone-200/80 border-t-[3px] border-t-rose-500 bg-white p-3.5 text-left shadow-xs transition hover:shadow-sm"
+              className="col-span-2 sm:col-span-1 rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-rose-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-stone-500">Open Tasks</span>
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-50 text-rose-600">
+                <span className="text-xs font-medium text-[var(--text-secondary)]">Open Tasks</span>
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-500/15 text-rose-500">
                   <ClipboardList className="h-3.5 w-3.5" />
                 </span>
               </div>
-              <p className="mt-2 text-2xl font-bold tracking-tight text-stone-900">
+              <p className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
                 {stats.pendingTasks}
               </p>
-              <p className="mt-0.5 text-[11px] font-medium text-rose-700">Pending queue</p>
+              <p style={{ color: 'var(--danger-text)' }} className="mt-0.5 text-[11px] font-medium">
+                Pending queue
+              </p>
             </button>
           </section>
 
-          {/* Search & Quick Filters (for Board & List views) */}
+          {/* Search & Quick Filters */}
           {activeView !== 'tasks' && (
             <section className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
               <div className="relative flex-1 sm:max-w-md">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stone-400" />
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="search"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search by room number, guest, or cleaner..."
-                  className="w-full rounded-xl border border-stone-200 bg-white py-2.5 pl-10 pr-3 text-sm text-stone-900 placeholder:text-stone-400 focus:border-[#B18E42] focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pl-10 pr-3 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[var(--brand)] focus:outline-none"
                 />
               </div>
 
@@ -632,10 +681,10 @@ export default function App() {
                       key={filter.key}
                       type="button"
                       onClick={() => setQuickFilter(filter.key)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+                      className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                         active
-                          ? 'bg-[#161513] text-white shadow-xs'
-                          : 'border border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
+                          ? 'bg-[var(--brand)] text-[var(--brand-text)] shadow-xs'
+                          : 'border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       {filter.key === 'arriving' && <Clock className="h-3 w-3" />}
@@ -653,11 +702,11 @@ export default function App() {
               {[1, 2, 3].map((col) => (
                 <div
                   key={col}
-                  className="space-y-3 rounded-2xl border border-stone-200/70 bg-white/70 p-3.5"
+                  className="space-y-3 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-column)] p-3.5"
                 >
-                  <div className="h-5 w-28 animate-pulse rounded bg-stone-200" />
-                  <div className="h-32 animate-pulse rounded-2xl bg-stone-100" />
-                  <div className="h-32 animate-pulse rounded-2xl bg-stone-100" />
+                  <div className="h-5 w-28 animate-pulse rounded bg-[var(--bg-subtle)]" />
+                  <div className="h-32 animate-pulse rounded-2xl bg-[var(--bg-surface)]" />
+                  <div className="h-32 animate-pulse rounded-2xl bg-[var(--bg-surface)]" />
                 </div>
               ))}
             </div>
@@ -678,7 +727,7 @@ export default function App() {
           ) : (
             <>
               {/* Mobile Status Tabs */}
-              <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-stone-200 bg-white p-1 md:hidden">
+              <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 md:hidden">
                 {STATUS_COLUMNS.map((col) => {
                   const active = mobileTab === col.key;
                   const count = filteredGrouped[col.key]?.length || 0;
@@ -689,15 +738,13 @@ export default function App() {
                       onClick={() => setMobileTab(col.key)}
                       className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition ${
                         active
-                          ? 'bg-[#161513] text-white shadow-xs'
-                          : 'text-stone-600 hover:text-stone-900'
+                          ? 'bg-[var(--brand)] text-[var(--brand-text)] shadow-xs'
+                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                       }`}
                     >
                       <span className={`h-2 w-2 rounded-full ${col.dot}`} />
                       <span>{col.label}</span>
-                      <span className={active ? 'text-stone-300' : 'text-stone-400'}>
-                        ({count})
-                      </span>
+                      <span className="opacity-75">({count})</span>
                     </button>
                   );
                 })}
@@ -711,20 +758,22 @@ export default function App() {
                   return (
                     <section
                       key={col.key}
-                      className={`${visibleOnMobile} rounded-2xl border border-stone-200/80 bg-[#F3EFE6]/70 p-3.5`}
+                      className={`${visibleOnMobile} rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-column)] p-3.5`}
                     >
                       <div className="mb-3 flex items-center justify-between px-1">
                         <div className="flex items-center gap-2">
                           <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} />
-                          <h2 className="text-sm font-semibold text-stone-800">{col.label}</h2>
+                          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                            {col.label}
+                          </h2>
                         </div>
-                        <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-xs font-semibold text-stone-600">
+                        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
                           {columnRooms.length}
                         </span>
                       </div>
 
                       {columnRooms.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-stone-300 bg-white/75 px-4 py-10 text-center text-xs text-stone-500">
+                        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/70 px-4 py-10 text-center text-xs text-[var(--text-secondary)]">
                           No matching {col.label.toLowerCase()} rooms.
                         </div>
                       ) : (
@@ -749,11 +798,11 @@ export default function App() {
         </main>
       </div>
 
-      {/* Dark Toast Notification */}
+      {/* Toast Notification */}
       {toast && (
         <div
           role="status"
-          className="fixed bottom-4 right-4 z-50 rounded-xl bg-[#161513] px-4 py-2.5 text-xs font-medium text-white shadow-lg ring-1 ring-white/10"
+          className="fixed bottom-4 right-4 z-50 rounded-xl bg-[var(--btn-dark-bg)] px-4 py-2.5 text-xs font-semibold text-[var(--btn-dark-text)] shadow-lg ring-1 ring-white/10"
         >
           {toast}
         </div>

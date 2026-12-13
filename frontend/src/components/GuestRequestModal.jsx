@@ -115,14 +115,14 @@ export default function GuestRequestModal({
     >
       <div className="space-y-4">
         {/* Tabs */}
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-stone-100 p-1 text-sm">
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-[var(--bg-subtle)] p-1 text-sm">
           <button
             type="button"
             onClick={() => setTab('submit')}
             className={`rounded-lg py-2 font-medium transition ${
               tab === 'submit'
-                ? 'bg-white text-stone-900 shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             New Request
@@ -132,8 +132,8 @@ export default function GuestRequestModal({
             onClick={() => setTab('review')}
             className={`rounded-lg py-2 font-medium transition ${
               tab === 'review'
-                ? 'bg-white text-stone-900 shadow-xs'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             Needs Review ({reviewRequests.length})
@@ -141,7 +141,14 @@ export default function GuestRequestModal({
         </div>
 
         {error && (
-          <div className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+          <div
+            style={{
+              backgroundColor: 'var(--danger-bg)',
+              color: 'var(--danger-text)',
+              borderColor: 'var(--danger-border)'
+            }}
+            className="rounded-xl border px-3.5 py-2.5 text-sm"
+          >
             {error}
           </div>
         )}
@@ -149,13 +156,13 @@ export default function GuestRequestModal({
         {tab === 'submit' ? (
           <form onSubmit={handleSubmitRequest} className="space-y-4">
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Room (optional if mentioned in message)
               </label>
               <select
                 value={roomNumber}
                 onChange={(e) => setRoomNumber(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-stone-200 bg-white px-3 py-2.5 text-sm focus:border-stone-400 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-none"
               >
                 <option value="">Detect from message</option>
                 {rooms.map((r) => (
@@ -167,7 +174,7 @@ export default function GuestRequestModal({
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-stone-500">
+              <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                 Guest Message
               </label>
               <textarea
@@ -175,7 +182,7 @@ export default function GuestRequestModal({
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="e.g. Room 101: Can I have extra towels, and please skip cleaning today."
-                className="mt-1.5 w-full rounded-xl border border-stone-200 px-3 py-2.5 text-sm focus:border-stone-400 focus:outline-none"
+                className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-none"
               />
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {SAMPLE_PROMPTS.map((sample) => (
@@ -183,7 +190,7 @@ export default function GuestRequestModal({
                     key={sample.label}
                     type="button"
                     onClick={() => setMessage(sample.text)}
-                    className="rounded-full border border-stone-200 bg-stone-50 px-2.5 py-1 text-[11px] font-medium text-stone-600 transition hover:bg-stone-100 hover:text-stone-900"
+                    className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
                   >
                     {sample.label}
                   </button>
@@ -194,7 +201,7 @@ export default function GuestRequestModal({
             <button
               type="submit"
               disabled={!message.trim() || submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#B18E42] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9C7B34] disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--brand)] px-4 py-3 text-sm font-semibold text-[var(--brand-text)] transition hover:bg-[var(--brand-hover)] disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
               {submitting ? 'Processing...' : 'Submit Guest Request'}
@@ -202,26 +209,35 @@ export default function GuestRequestModal({
 
             {feedback && (
               <div
-                className={`rounded-xl border p-3.5 text-sm ${
+                style={
                   feedback.status === 'processed'
-                    ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                    : 'border-amber-200 bg-amber-50 text-amber-900'
-                }`}
+                    ? {
+                        backgroundColor: 'var(--ready-bg)',
+                        color: 'var(--ready-text)',
+                        borderColor: 'var(--ready-ring)'
+                      }
+                    : {
+                        backgroundColor: 'var(--dirty-bg)',
+                        color: 'var(--dirty-text)',
+                        borderColor: 'var(--dirty-ring)'
+                      }
+                }
+                className="rounded-xl border p-3.5 text-sm"
               >
                 {feedback.status === 'processed' ? (
                   <div className="flex items-start gap-2.5">
-                    <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0" />
                     <div>
                       <p className="font-semibold">Added to Room {feedback.roomNumber}</p>
-                      <p className="mt-0.5 text-xs">{feedback.parsedSummary}</p>
+                      <p className="mt-0.5 text-xs opacity-90">{feedback.parsedSummary}</p>
                     </div>
                   </div>
                 ) : (
                   <div className="flex items-start gap-2.5">
-                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-700" />
+                    <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0" />
                     <div>
                       <p className="font-semibold">Saved for staff review</p>
-                      <p className="mt-0.5 text-xs">{feedback.errorReason}</p>
+                      <p className="mt-0.5 text-xs opacity-90">{feedback.errorReason}</p>
                     </div>
                   </div>
                 )}
@@ -231,8 +247,8 @@ export default function GuestRequestModal({
         ) : (
           <div className="space-y-3">
             {reviewRequests.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-stone-200 p-6 text-center text-sm text-stone-500">
-                <MessageSquarePlus className="mx-auto mb-2 h-6 w-6 text-stone-400" />
+              <div className="rounded-2xl border border-dashed border-[var(--border-strong)] p-6 text-center text-sm text-[var(--text-secondary)]">
+                <MessageSquarePlus className="mx-auto mb-2 h-6 w-6 text-[var(--text-muted)]" />
                 No guest requests waiting for review.
               </div>
             ) : (
@@ -242,12 +258,20 @@ export default function GuestRequestModal({
                 return (
                   <div
                     key={item.id}
-                    className="space-y-3 rounded-2xl border border-amber-200 bg-amber-50/40 p-3.5"
+                    style={{
+                      backgroundColor: 'var(--dirty-bg)',
+                      borderColor: 'var(--dirty-ring)'
+                    }}
+                    className="space-y-3 rounded-2xl border p-3.5"
                   >
                     <div>
-                      <p className="text-sm font-semibold text-stone-900">"{item.rawMessage}"</p>
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        "{item.rawMessage}"
+                      </p>
                       {item.errorReason && (
-                        <p className="mt-1 text-xs text-amber-800">Reason: {item.errorReason}</p>
+                        <p style={{ color: 'var(--dirty-text)' }} className="mt-1 text-xs">
+                          Reason: {item.errorReason}
+                        </p>
                       )}
                     </div>
 
@@ -255,7 +279,7 @@ export default function GuestRequestModal({
                       <select
                         value={draft.roomNumber || ''}
                         onChange={(e) => updateDraft(item.id, 'roomNumber', e.target.value)}
-                        className="rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-sm"
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm text-[var(--text-primary)]"
                       >
                         <option value="">Select room...</option>
                         {rooms.map((r) => (
@@ -270,7 +294,7 @@ export default function GuestRequestModal({
                         value={draft.taskTitle || ''}
                         onChange={(e) => updateDraft(item.id, 'taskTitle', e.target.value)}
                         placeholder="Task title (optional)"
-                        className="rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-sm"
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm text-[var(--text-primary)]"
                       />
                     </div>
 
@@ -279,7 +303,7 @@ export default function GuestRequestModal({
                       value={draft.roomNote || ''}
                       onChange={(e) => updateDraft(item.id, 'roomNote', e.target.value)}
                       placeholder="Room note (optional, e.g. Skip cleaning today)"
-                      className="w-full rounded-xl border border-stone-200 bg-white px-2.5 py-2 text-sm"
+                      className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-2 text-sm text-[var(--text-primary)]"
                     />
 
                     <div className="flex gap-2">
@@ -287,7 +311,7 @@ export default function GuestRequestModal({
                         type="button"
                         disabled={busy}
                         onClick={() => handleResolve(item.id, 'approve')}
-                        className="flex-1 rounded-xl bg-stone-900 px-3 py-2 text-xs font-semibold text-white hover:bg-stone-800 disabled:opacity-50"
+                        className="flex-1 rounded-xl bg-[var(--brand)] px-3 py-2 text-xs font-semibold text-[var(--brand-text)] hover:bg-[var(--brand-hover)] disabled:opacity-50"
                       >
                         {busy ? 'Saving...' : 'Approve & Add'}
                       </button>
@@ -295,7 +319,7 @@ export default function GuestRequestModal({
                         type="button"
                         disabled={busy}
                         onClick={() => handleResolve(item.id, 'dismiss')}
-                        className="rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-medium text-stone-600 hover:bg-stone-50 disabled:opacity-50"
+                        className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
                       >
                         Dismiss
                       </button>

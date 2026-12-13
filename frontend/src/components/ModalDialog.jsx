@@ -65,20 +65,20 @@ export default function ModalDialog({ open, onClose, titleId, title, subtitle, c
       ref={dialogRef}
       closedby="any"
       aria-labelledby={titleId}
-      className="mt-auto mb-0 w-full max-w-none rounded-t-3xl border border-stone-200 bg-white p-0 text-stone-900 shadow-2xl max-h-[90dvh] overflow-y-auto sm:m-auto sm:max-w-lg sm:rounded-2xl"
+      className="mt-auto mb-0 w-full max-w-none rounded-t-3xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0 text-[var(--text-primary)] shadow-2xl max-h-[90dvh] overflow-y-auto sm:m-auto sm:max-w-lg sm:rounded-2xl"
     >
-      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-stone-100 bg-white/95 px-5 py-4 backdrop-blur">
+      <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[var(--border-subtle)] bg-[var(--bg-surface)] px-5 py-4">
         <div>
-          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-stone-900">
+          <h2 id={titleId} className="text-lg font-semibold tracking-tight text-[var(--text-primary)]">
             {title}
           </h2>
-          {subtitle && <p className="mt-0.5 text-xs text-stone-500">{subtitle}</p>}
+          {subtitle && <p className="mt-0.5 text-xs text-[var(--text-secondary)]">{subtitle}</p>}
         </div>
         <button
           type="button"
           onClick={() => dialogRef.current?.close()}
           aria-label="Close dialog"
-          className="rounded-xl p-1.5 text-stone-400 transition hover:bg-stone-100 hover:text-stone-700"
+          className="rounded-xl p-1.5 text-[var(--text-muted)] transition hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
         >
           <X className="h-5 w-5" />
         </button>

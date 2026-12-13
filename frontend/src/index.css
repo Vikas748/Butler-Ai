@@ -1,8 +1,62 @@
 @import "tailwindcss";
 
+:root {
+  color-scheme: light dark;
+
+  --bg-canvas: light-dark(#f6f8f7, #090a0d);
+  --bg-surface: light-dark(#ffffff, #12151b);
+  --bg-subtle: light-dark(#eef2f0, #191d26);
+  --bg-column: light-dark(#eff3f1, #0f1116);
+  --bg-header: light-dark(rgba(255, 255, 255, 0.9), rgba(14, 15, 18, 0.88));
+  --bg-sidebar: light-dark(#0a0b0d, #060709);
+
+  --border-subtle: light-dark(#e2e8e5, rgba(255, 255, 255, 0.1));
+  --border-strong: light-dark(#cbd5d0, rgba(255, 255, 255, 0.18));
+
+  --text-primary: light-dark(#0f172a, #f8fafc);
+  --text-secondary: light-dark(#475569, #94a3b8);
+  --text-muted: light-dark(#64748b, #64748b);
+
+  --brand: light-dark(#009767, #00bb7f);
+  --brand-hover: light-dark(#007d55, #00d294);
+  --brand-text: light-dark(#ffffff, #042117);
+  --brand-soft: light-dark(#ecfdf5, rgba(0, 187, 127, 0.14));
+  --brand-soft-text: light-dark(#047857, #34d399);
+
+  --btn-dark-bg: light-dark(#0f172a, #f1f5f9);
+  --btn-dark-text: light-dark(#ffffff, #090a0d);
+  --btn-dark-hover: light-dark(#1e293b, #e2e8f0);
+
+  --occupied-bg: light-dark(#f0f9ff, rgba(14, 165, 233, 0.14));
+  --occupied-text: light-dark(#0369a1, #38bdf8);
+  --occupied-ring: light-dark(#bae6fd, rgba(56, 189, 248, 0.3));
+
+  --dirty-bg: light-dark(#fffbeb, rgba(245, 158, 11, 0.14));
+  --dirty-text: light-dark(#b45309, #fbbf24);
+  --dirty-ring: light-dark(#fde68a, rgba(251, 191, 36, 0.3));
+
+  --ready-bg: light-dark(#ecfdf5, rgba(16, 185, 129, 0.14));
+  --ready-text: light-dark(#047857, #34d399);
+  --ready-ring: light-dark(#a7f3d0, rgba(52, 211, 153, 0.3));
+
+  --danger-bg: light-dark(#fff1f2, rgba(244, 63, 94, 0.14));
+  --danger-text: light-dark(#be123c, #fda4af);
+  --danger-border: light-dark(#fecdd3, rgba(244, 63, 94, 0.3));
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]) {
+  color-scheme: light;
+}
+
 @layer base {
   body {
     font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
   }
 }
 
@@ -11,7 +65,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(24, 24, 27, 0.42);
+  background-color: light-dark(rgba(15, 23, 42, 0.45), rgba(0, 0, 0, 0.65));
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
