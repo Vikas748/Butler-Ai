@@ -26,10 +26,28 @@ import GuestRequestModal from './components/GuestRequestModal';
 import GuestPortalView from './components/GuestPortalView';
 import ThemeToggle from './components/ThemeToggle';
 
-const STATUS_COLUMNS = [
-  { key: 'occupied', label: 'Occupied', dot: 'bg-sky-500' },
-  { key: 'dirty', label: 'Dirty', dot: 'bg-amber-500' },
-  { key: 'ready', label: 'Ready', dot: 'bg-emerald-500' }
+const STATUS_TABS = [
+  {
+    key: 'occupied',
+    label: 'OCCUPIED',
+    dot: 'bg-sky-500',
+    activeClass: 'bg-sky-600 text-white shadow-xs',
+    idleClass: 'text-sky-600 hover:bg-sky-500/10'
+  },
+  {
+    key: 'dirty',
+    label: 'DIRTY',
+    dot: 'bg-amber-500',
+    activeClass: 'bg-amber-500 text-white shadow-xs',
+    idleClass: 'text-amber-600 hover:bg-amber-500/10'
+  },
+  {
+    key: 'ready',
+    label: 'READY',
+    dot: 'bg-emerald-500',
+    activeClass: 'bg-emerald-600 text-white shadow-xs',
+    idleClass: 'text-emerald-600 hover:bg-emerald-500/10'
+  }
 ];
 
 const QUICK_FILTERS = [
@@ -64,7 +82,7 @@ export default function App() {
   const [reviewRequests, setReviewRequests] = useState([]);
   const [guestMode, setGuestMode] = useState(() => window.location.hash === '#guest');
   const [activeView, setActiveView] = useState('board');
-  const [mobileTab, setMobileTab] = useState('dirty');
+  const [activeStatus, setActiveStatus] = useState('occupied');
   const [searchQuery, setSearchQuery] = useState('');
   const [quickFilter, setQuickFilter] = useState('all');
   const [selectedRoom, setSelectedRoom] = useState(null);
@@ -555,7 +573,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setActiveView('board');
-                setMobileTab('dirty');
+                setActiveStatus('dirty');
               }}
               className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-amber-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
@@ -577,7 +595,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setActiveView('board');
-                setMobileTab('occupied');
+                setActiveStatus('occupied');
               }}
               className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-sky-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
@@ -599,7 +617,7 @@ export default function App() {
               type="button"
               onClick={() => {
                 setActiveView('board');
-                setMobileTab('ready');
+                setActiveStatus('ready');
               }}
               className="rounded-2xl border border-[var(--border-subtle)] border-t-[3px] border-t-emerald-500 bg-[var(--bg-surface)] p-3.5 text-left shadow-xs transition hover:border-[var(--border-strong)]"
             >
@@ -726,73 +744,62 @@ export default function App() {
             />
           ) : (
             <>
-              {/* Mobile Status Tabs */}
-              <div className="grid grid-cols-3 gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 md:hidden">
-                {STATUS_COLUMNS.map((col) => {
-                  const active = mobileTab === col.key;
-                  const count = filteredGrouped[col.key]?.length || 0;
-                  return (
-                    <button
-                      key={col.key}
-                      type="button"
-                      onClick={() => setMobileTab(col.key)}
-                      className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-semibold transition ${
-                        active
-                          ? 'bg-[var(--brand)] text-[var(--brand-text)] shadow-xs'
-                          : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
-                      }`}
-                    >
-                      <span className={`h-2 w-2 rounded-full ${col.dot}`} />
-                      <span>{col.label}</span>
-                      <span className="opacity-75">({count})</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-3 md:items-start">
-                {STATUS_COLUMNS.map((col) => {
-                  const columnRooms = filteredGrouped[col.key] || [];
-                  const visibleOnMobile = mobileTab === col.key ? 'block' : 'hidden md:block';
-
-                  return (
-                    <section
-                      key={col.key}
-                      className={`${visibleOnMobile} rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-column)] p-3.5`}
-                    >
-                      <div className="mb-3 flex items-center justify-between px-1">
-                        <div className="flex items-center gap-2">
-                          <span className={`h-2.5 w-2.5 rounded-full ${col.dot}`} />
-                          <h2 className="text-sm font-semibold text-[var(--text-primary)]">
-                            {col.label}
-                          </h2>
-                        </div>
-                        <span className="rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-xs font-semibold text-[var(--text-secondary)]">
-                          {columnRooms.length}
+              {/* Segmented Status Pill Buttons (Desktop & Mobile) */}
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="inline-flex w-full sm:w-auto flex-wrap gap-1.5 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 shadow-xs">
+                  {STATUS_TABS.map((tab) => {
+                    const active = activeStatus === tab.key;
+                    const count = filteredGrouped[tab.key]?.length || 0;
+                    return (
+                      <button
+                        key={tab.key}
+                        type="button"
+                        onClick={() => setActiveStatus(tab.key)}
+                        className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-xs font-bold tracking-wide transition ${
+                          active ? tab.activeClass : tab.idleClass
+                        }`}
+                      >
+                        <span>
+                          {tab.label} ({count})
                         </span>
-                      </div>
-
-                      {columnRooms.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/70 px-4 py-10 text-center text-xs text-[var(--text-secondary)]">
-                          No matching {col.label.toLowerCase()} rooms.
-                        </div>
-                      ) : (
-                        <div className="space-y-3">
-                          {columnRooms.map((room) => (
-                            <RoomCard
-                              key={room.id}
-                              room={room}
-                              onSelect={openRoomDetails}
-                              onQuickAction={handleQuickAction}
-                              busyRoomId={busyRoomId}
-                            />
-                          ))}
-                        </div>
-                      )}
-                    </section>
-                  );
-                })}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
+
+              {/* Horizontal Grid for Selected Status */}
+              {(() => {
+                const activeRooms = filteredGrouped[activeStatus] || [];
+                const currentTab = STATUS_TABS.find((t) => t.key === activeStatus);
+
+                if (activeRooms.length === 0) {
+                  return (
+                    <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)]/80 px-6 py-14 text-center">
+                      <p className="text-sm font-semibold text-[var(--text-primary)]">
+                        No {currentTab?.label.toLowerCase()} rooms right now
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--text-secondary)]">
+                        Switch tabs above or adjust your search filter.
+                      </p>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    {activeRooms.map((room) => (
+                      <RoomCard
+                        key={room.id}
+                        room={room}
+                        onSelect={openRoomDetails}
+                        onQuickAction={handleQuickAction}
+                        busyRoomId={busyRoomId}
+                      />
+                    ))}
+                  </div>
+                );
+              })()}
             </>
           )}
         </main>
