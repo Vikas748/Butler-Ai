@@ -1,20 +1,21 @@
 'use strict';
 
-const fs = require('fs');
-const path = require('path');
 const Sequelize = require('sequelize');
 require('../config/serverConfig');
 
-const basename = path.basename(__filename);
 const env = process.env.NODE_ENV || 'development';
 const config = require(__dirname + '/../config/config.json')[env];
 const db = {};
 
 let sequelize;
 if (process.env.DATABASE_URL && env !== 'test') {
+    const pg = require('pg');
+    require('pg-hstore');
     const useSsl = process.env.DB_SSL !== 'false';
+
     sequelize = new Sequelize(process.env.DATABASE_URL, {
         dialect: 'postgres',
+        dialectModule: pg,
         logging: false,
         dialectOptions: useSsl
             ? { ssl: { require: true, rejectUnauthorized: false } }
@@ -31,20 +32,17 @@ if (process.env.DATABASE_URL && env !== 'test') {
     });
 }
 
-fs
-    .readdirSync(__dirname)
-    .filter((file) => {
-        return (
-            file.indexOf('.') !== 0 &&
-            file !== basename &&
-            file.slice(-3) === '.js' &&
-            file.indexOf('.test.js') === -1
-        );
-    })
-    .forEach((file) => {
-        const model = require(path.join(__dirname, file))(sequelize, Sequelize.DataTypes);
-        db[model.name] = model;
-    });
+const modelDefiners = [
+    require('./room'),
+    require('./task'),
+    require('./guestrequest'),
+    require('./bookingevent')
+];
+
+for (const defineModel of modelDefiners) {
+    const model = defineModel(sequelize, Sequelize.DataTypes);
+    db[model.name] = model;
+}
 
 Object.keys(db).forEach((modelName) => {
     if (db[modelName].associate) {

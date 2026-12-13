@@ -16,7 +16,7 @@ const createApp = () => {
 
     const frontendDist = path.resolve(__dirname, '../../frontend/dist');
     const frontendIndex = path.join(frontendDist, 'index.html');
-    if (fs.existsSync(frontendIndex)) {
+    if (!process.env.VERCEL && fs.existsSync(frontendIndex)) {
         app.use(express.static(frontendDist));
         app.use((req, res, next) => {
             if (req.method === 'GET' && !req.path.startsWith('/api')) {
