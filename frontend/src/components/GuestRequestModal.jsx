@@ -194,7 +194,7 @@ export default function GuestRequestModal({
             <button
               type="submit"
               disabled={!message.trim() || submitting}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-stone-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-stone-800 disabled:opacity-50"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#B18E42] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9C7B34] disabled:opacity-50"
             >
               <Sparkles className="h-4 w-4" />
               {submitting ? 'Processing...' : 'Send to Housekeeping AI'}

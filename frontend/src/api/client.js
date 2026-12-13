@@ -28,6 +28,8 @@ export const api = {
     request(`/rooms/${id}/checkout`, { method: 'POST' }),
   markRoomCleaned: (id) =>
     request(`/rooms/${id}/cleaned`, { method: 'POST' }),
+  getTasks: (status) =>
+    request(status ? `/tasks?status=${encodeURIComponent(status)}` : '/tasks'),
   createTask: (payload) =>
     request('/tasks', {
       method: 'POST',

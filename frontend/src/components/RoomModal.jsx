@@ -120,7 +120,7 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
                 type="button"
                 disabled={Boolean(busyAction)}
                 onClick={() => runAction('cleaned', () => api.markRoomCleaned(room.id))}
-                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+                className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-[#B18E42] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9C7B34] disabled:opacity-50"
               >
                 <CheckCircle2 className="h-4 w-4" />
                 {busyAction === 'cleaned' ? 'Updating...' : 'Mark Room Cleaned'}

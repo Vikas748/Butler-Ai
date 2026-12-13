@@ -11,15 +11,15 @@ import {
 const STATUS_STYLE = {
   occupied: {
     pill: 'bg-sky-50 text-sky-700 ring-1 ring-inset ring-sky-200/80',
-    accent: 'border-l-sky-500'
+    accent: 'border-t-[3px] border-t-sky-500'
   },
   dirty: {
     pill: 'bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200/80',
-    accent: 'border-l-amber-500'
+    accent: 'border-t-[3px] border-t-amber-500'
   },
   ready: {
     pill: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-200/80',
-    accent: 'border-l-emerald-500'
+    accent: 'border-t-[3px] border-t-emerald-500'
   }
 };
 
@@ -33,7 +33,7 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
   const pendingTasks = (room.tasks || []).filter((t) => t.status === 'pending');
   const style = STATUS_STYLE[room.status] || {
     pill: 'bg-stone-100 text-stone-700',
-    accent: 'border-l-stone-300'
+    accent: 'border-t-[3px] border-t-stone-300'
   };
   const isBusy = busyRoomId === room.id;
 
@@ -58,7 +58,7 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
           onSelect(room);
         }
       }}
-      className={`group relative cursor-pointer rounded-2xl border border-stone-200/90 border-l-4 ${style.accent} bg-white p-4 shadow-xs transition duration-150 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-stone-900`}
+      className={`group relative cursor-pointer rounded-2xl border border-stone-200/90 ${style.accent} bg-white p-4 shadow-xs transition duration-150 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-stone-900`}
     >
       {/* Top row */}
       <div className="flex items-start justify-between gap-2">
@@ -115,8 +115,8 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
         )}
       </div>
 
-      {/* Compact single-line summary strip (keeps cards uniform) */}
-      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">
+      {/* Single-line task & note summary */}
+      <div className="mt-3 flex items-center justify-between gap-2 rounded-xl bg-[#F8F6F0] px-2.5 py-1.5 text-xs text-stone-600">
         <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
           <ClipboardList className="h-3.5 w-3.5 shrink-0 text-stone-400" />
           {pendingTasks.length > 0 ? (
@@ -148,7 +148,7 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
             type="button"
             disabled={isBusy}
             onClick={(e) => handleQuickClick(e, 'checkout')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-stone-900 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-stone-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#161513] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-stone-800 disabled:opacity-50"
           >
             <LogOut className="h-3.5 w-3.5" />
             {isBusy ? 'Updating...' : 'Check Out'}
@@ -158,13 +158,13 @@ export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) 
             type="button"
             disabled={isBusy}
             onClick={(e) => handleQuickClick(e, 'cleaned')}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#B18E42] px-2.5 py-1.5 text-xs font-medium text-white transition hover:bg-[#9C7B34] disabled:opacity-50"
           >
             <CheckCircle2 className="h-3.5 w-3.5" />
             {isBusy ? 'Updating...' : 'Mark Cleaned'}
           </button>
         ) : (
-          <span className="text-[11px] font-medium text-emerald-700">Ready for check-in</span>
+          <span className="text-[11px] font-semibold text-emerald-700">Ready for check-in</span>
         )}
 
         <span className="inline-flex items-center gap-0.5 text-xs font-medium text-stone-400 transition group-hover:text-stone-700">
