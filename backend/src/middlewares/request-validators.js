@@ -76,9 +76,23 @@ const validateCheckin = (req, res, next) => {
     return next();
 };
 
+const validateUpdateNotes = (req, res, next) => {
+    const { notes } = req.body;
+    if (notes !== undefined && notes !== null && typeof notes !== 'string') {
+        return res.status(ClientErrorCodes.BAD_REQUEST).json({
+            data: {},
+            success: false,
+            message: 'notes must be a string or null',
+            err: 'Invalid notes field'
+        });
+    }
+    return next();
+};
+
 module.exports = {
     validateRoomFilter,
     validateAssignCleaner,
+    validateUpdateNotes,
     validateCheckin,
     validateCreateTask,
     validateCreateGuestRequest

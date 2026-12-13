@@ -65,6 +65,20 @@ class RoomService extends CrudService {
         });
     }
 
+    async updateNotes(roomId, notes) {
+        const room = await this.roomRepository.get(roomId);
+        if (!room) {
+            throw new AppError('Room not found', ClientErrorCodes.NOT_FOUND);
+        }
+
+        const cleanedNotes = notes && String(notes).trim()
+            ? String(notes).trim()
+            : null;
+
+        await room.update({ notes: cleanedNotes });
+        return this.roomRepository.getByIdWithDetails(room.id);
+    }
+
     async checkinRoom(roomId, guestName) {
         return sequelize.transaction(async (transaction) => {
             const room = await this.roomRepository.get(roomId, { transaction });

@@ -6,7 +6,7 @@ import { api } from '../api/client';
 const CLEANER_PRESETS = [
   { name: 'Meera', badge: 'bg-violet-500/20 text-violet-500' },
   { name: 'Rohan', badge: 'bg-sky-500/20 text-sky-500' },
-  { name: 'Asha', badge: 'bg-emerald-500/20 text-emerald-500' }
+  { name: 'Manoj', badge: 'bg-emerald-500/20 text-emerald-500' }
 ];
 
 const TASK_TYPE_STYLE = {
@@ -29,6 +29,7 @@ const TASK_TYPE_STYLE = {
 
 export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
   const [customCleaner, setCustomCleaner] = useState('');
+  const [notesInput, setNotesInput] = useState('');
   const [guestNameInput, setGuestNameInput] = useState('');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [busyAction, setBusyAction] = useState('');
@@ -37,6 +38,7 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
   useEffect(() => {
     setError('');
     setCustomCleaner(room?.assignedCleaner || '');
+    setNotesInput(room?.notes || '');
     setGuestNameInput('');
     setNewTaskTitle('');
   }, [room]);
@@ -74,6 +76,16 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
       await api.checkinRoom(room.id, guestNameInput.trim());
       setGuestNameInput('');
     });
+  };
+
+  const handleSaveNotes = (e) => {
+    e.preventDefault();
+    runAction('notes', () => api.updateRoomNotes(room.id, notesInput.trim() || null));
+  };
+
+  const handleClearNotes = () => {
+    setNotesInput('');
+    runAction('notes', () => api.updateRoomNotes(room.id, null));
   };
 
   const handleAddTask = (e) => {
@@ -248,17 +260,42 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
           </form>
         </section>
 
-        {/* Room Notes */}
-        {room.notes && (
-          <section className="space-y-1.5">
+        {/* Room Notes (Editable by staff, also auto-updated by guest requests) */}
+        <section className="space-y-2">
+          <div className="flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Room Notes
             </h3>
-            <p className="whitespace-pre-line rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] p-3 text-sm text-[var(--text-primary)]">
-              {room.notes}
-            </p>
-          </section>
-        )}
+            {room.notes && (
+              <button
+                type="button"
+                disabled={Boolean(busyAction)}
+                onClick={handleClearNotes}
+                className="text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--text-primary)] disabled:opacity-50"
+              >
+                Clear
+              </button>
+            )}
+          </div>
+          <form onSubmit={handleSaveNotes} className="space-y-2">
+            <textarea
+              rows={2}
+              value={notesInput}
+              onChange={(e) => setNotesInput(e.target.value)}
+              placeholder="Add room note (e.g. Skip cleaning today, VIP arrival, allergy note)..."
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-none"
+            />
+            <div className="flex justify-end">
+              <button
+                type="submit"
+                disabled={Boolean(busyAction) || notesInput.trim() === (room.notes || '')}
+                className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] disabled:opacity-50"
+              >
+                {busyAction === 'notes' ? 'Saving...' : 'Save Note'}
+              </button>
+            </div>
+          </form>
+        </section>
 
         {/* Tasks */}
         <section className="space-y-3">

@@ -38,7 +38,7 @@ const STATUS_STYLE = {
 const CLEANER_COLORS = {
   Meera: 'bg-violet-500/15 text-violet-600',
   Rohan: 'bg-sky-500/15 text-sky-600',
-  Asha: 'bg-emerald-500/15 text-emerald-600'
+  Manoj: 'bg-emerald-500/15 text-emerald-600'
 };
 
 export default function RoomCard({ room, onSelect, onQuickAction, busyRoomId }) {

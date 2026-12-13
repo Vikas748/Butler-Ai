@@ -24,6 +24,11 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ assignedCleaner })
     }),
+  updateRoomNotes: (id, notes) =>
+    request(`/rooms/${id}/notes`, {
+      method: 'PATCH',
+      body: JSON.stringify({ notes })
+    }),
   checkinRoom: (id, guestName) =>
     request(`/rooms/${id}/checkin`, {
       method: 'POST',

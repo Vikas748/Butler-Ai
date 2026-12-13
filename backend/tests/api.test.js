@@ -79,9 +79,9 @@ describe('Housekeeping Board API', () => {
 
         const assignRes = await request(app)
             .patch(`/api/v1/rooms/${room101.id}/assign`)
-            .send({ assignedCleaner: 'Asha' });
+            .send({ assignedCleaner: 'Manoj' });
         assert.equal(assignRes.status, 200);
-        assert.equal(assignRes.body.data.assignedCleaner, 'Asha');
+        assert.equal(assignRes.body.data.assignedCleaner, 'Manoj');
 
         const completeRes = await request(app).patch(`/api/v1/tasks/${taskId}/complete`);
         assert.equal(completeRes.status, 200);
@@ -116,6 +116,24 @@ describe('Housekeeping Board API', () => {
 
         assert.equal(badRes.status, 400);
         assert.equal(badRes.body.success, false);
+    });
+
+    it('updates and clears room notes', async () => {
+        const room101 = await db.Room.findOne({ where: { roomNumber: '101' } });
+
+        const updateRes = await request(app)
+            .patch(`/api/v1/rooms/${room101.id}/notes`)
+            .send({ notes: 'Do not disturb until noon' });
+
+        assert.equal(updateRes.status, 200);
+        assert.equal(updateRes.body.data.notes, 'Do not disturb until noon');
+
+        const clearRes = await request(app)
+            .patch(`/api/v1/rooms/${room101.id}/notes`)
+            .send({ notes: null });
+
+        assert.equal(clearRes.status, 200);
+        assert.equal(clearRes.body.data.notes, null);
     });
 
     it('creates tasks and room notes when AI parser succeeds', async () => {
