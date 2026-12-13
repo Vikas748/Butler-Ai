@@ -1,0 +1,4 @@
+module.exports = {
+    RoomService: require('./room-service'),
+    TaskService: require('./task-service')
+};
