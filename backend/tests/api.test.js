@@ -97,6 +97,27 @@ describe('Housekeeping Board API', () => {
         assert.equal(res.body.success, false);
     });
 
+    it('checks a guest into a ready room and rejects check-in on a dirty room', async () => {
+        const room102 = await db.Room.findOne({ where: { roomNumber: '102' } });
+        const room103 = await db.Room.findOne({ where: { roomNumber: '103' } });
+
+        const okRes = await request(app)
+            .post(`/api/v1/rooms/${room102.id}/checkin`)
+            .send({ guestName: 'Karan Mehta' });
+
+        assert.equal(okRes.status, 200);
+        assert.equal(okRes.body.data.status, 'occupied');
+        assert.equal(okRes.body.data.guestName, 'Karan Mehta');
+        assert.equal(okRes.body.data.arrivingToday, false);
+
+        const badRes = await request(app)
+            .post(`/api/v1/rooms/${room103.id}/checkin`)
+            .send({ guestName: 'Test Guest' });
+
+        assert.equal(badRes.status, 400);
+        assert.equal(badRes.body.success, false);
+    });
+
     it('creates tasks and room notes when AI parser succeeds', async () => {
         const fakeAi = async () => ({
             roomNumber: '101',

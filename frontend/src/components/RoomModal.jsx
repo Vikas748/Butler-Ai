@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, Clock, LogOut, Plus, User } from 'lucide-react';
+import { CheckCircle2, Clock, LogIn, LogOut, Plus, User } from 'lucide-react';
 import ModalDialog from './ModalDialog';
 import { api } from '../api/client';
 
@@ -29,6 +29,7 @@ const TASK_TYPE_STYLE = {
 
 export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
   const [customCleaner, setCustomCleaner] = useState('');
+  const [guestNameInput, setGuestNameInput] = useState('');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [busyAction, setBusyAction] = useState('');
   const [error, setError] = useState('');
@@ -36,6 +37,7 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
   useEffect(() => {
     setError('');
     setCustomCleaner(room?.assignedCleaner || '');
+    setGuestNameInput('');
     setNewTaskTitle('');
   }, [room]);
 
@@ -63,6 +65,15 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
   const handleCustomAssign = (e) => {
     e.preventDefault();
     handleAssign(customCleaner.trim() || null);
+  };
+
+  const handleCheckin = (e) => {
+    e.preventDefault();
+    if (!guestNameInput.trim()) return;
+    runAction('checkin', async () => {
+      await api.checkinRoom(room.id, guestNameInput.trim());
+      setGuestNameInput('');
+    });
   };
 
   const handleAddTask = (e) => {
@@ -124,7 +135,7 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
         </div>
 
         {/* Primary 1-tap Status Actions */}
-        {(room.status === 'occupied' || room.status === 'dirty') && (
+        {(room.status === 'occupied' || room.status === 'dirty' || room.status === 'ready') && (
           <div className="flex flex-col gap-2 sm:flex-row">
             {room.status === 'occupied' && (
               <button
@@ -148,6 +159,26 @@ export default function RoomModal({ room, open, onClose, onRoomUpdated }) {
                 <CheckCircle2 className="h-4 w-4" />
                 {busyAction === 'cleaned' ? 'Updating...' : 'Mark Room Cleaned'}
               </button>
+            )}
+
+            {room.status === 'ready' && (
+              <form onSubmit={handleCheckin} className="flex flex-1 gap-2">
+                <input
+                  type="text"
+                  value={guestNameInput}
+                  onChange={(e) => setGuestNameInput(e.target.value)}
+                  placeholder="Enter guest name to check in..."
+                  className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--brand)] focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  disabled={!guestNameInput.trim() || Boolean(busyAction)}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[var(--brand)] px-4 py-2.5 text-sm font-semibold text-[var(--brand-text)] transition hover:bg-[var(--brand-hover)] disabled:opacity-50"
+                >
+                  <LogIn className="h-4 w-4" />
+                  {busyAction === 'checkin' ? 'Checking in...' : 'Check In'}
+                </button>
+              </form>
             )}
           </div>
         )}

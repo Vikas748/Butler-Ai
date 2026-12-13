@@ -20,6 +20,7 @@ router.get('/health', (req, res) => {
 router.get('/rooms', RequestValidators.validateRoomFilter, RoomController.getAll);
 router.get('/rooms/:id', RoomController.get);
 router.patch('/rooms/:id/assign', RequestValidators.validateAssignCleaner, RoomController.assignCleaner);
+router.post('/rooms/:id/checkin', RequestValidators.validateCheckin, RoomController.checkin);
 router.post('/rooms/:id/checkout', RoomController.checkout);
 router.post('/rooms/:id/cleaned', RoomController.markCleaned);
 

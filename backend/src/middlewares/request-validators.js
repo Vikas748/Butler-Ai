@@ -63,9 +63,23 @@ const validateCreateGuestRequest = (req, res, next) => {
     return next();
 };
 
+const validateCheckin = (req, res, next) => {
+    const { guestName } = req.body;
+    if (!guestName || typeof guestName !== 'string' || !guestName.trim()) {
+        return res.status(ClientErrorCodes.BAD_REQUEST).json({
+            data: {},
+            success: false,
+            message: 'Guest name is required for check-in',
+            err: 'Missing guestName field'
+        });
+    }
+    return next();
+};
+
 module.exports = {
     validateRoomFilter,
     validateAssignCleaner,
+    validateCheckin,
     validateCreateTask,
     validateCreateGuestRequest
 };

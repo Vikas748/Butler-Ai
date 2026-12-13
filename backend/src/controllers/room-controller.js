@@ -46,6 +46,20 @@ const assignCleaner = async (req, res) => {
     }
 };
 
+const checkin = async (req, res) => {
+    try {
+        const room = await roomService.checkinRoom(req.params.id, req.body.guestName);
+        return res.status(SuccessCodes.OK).json({
+            data: room,
+            success: true,
+            message: 'Guest checked in',
+            err: {}
+        });
+    } catch (error) {
+        return handleError(res, error, 'Not able to check in guest');
+    }
+};
+
 const checkout = async (req, res) => {
     try {
         const result = await roomService.checkoutRoom(req.params.id);
@@ -78,6 +92,7 @@ module.exports = {
     getAll,
     get,
     assignCleaner,
+    checkin,
     checkout,
     markCleaned
 };

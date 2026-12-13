@@ -65,6 +65,38 @@ class RoomService extends CrudService {
         });
     }
 
+    async checkinRoom(roomId, guestName) {
+        return sequelize.transaction(async (transaction) => {
+            const room = await this.roomRepository.get(roomId, { transaction });
+            if (!room) {
+                throw new AppError('Room not found', ClientErrorCodes.NOT_FOUND);
+            }
+
+            if (room.status !== 'ready') {
+                throw new AppError(
+                    'Only a ready room can be checked into',
+                    ClientErrorCodes.BAD_REQUEST
+                );
+            }
+
+            const cleanGuest = String(guestName || '').trim();
+            if (!cleanGuest) {
+                throw new AppError('Guest name is required for check-in', ClientErrorCodes.BAD_REQUEST);
+            }
+
+            await room.update(
+                {
+                    status: 'occupied',
+                    guestName: cleanGuest,
+                    arrivingToday: false
+                },
+                { transaction }
+            );
+
+            return this.roomRepository.getByIdWithDetails(room.id, { transaction });
+        });
+    }
+
     async checkoutRoom(roomId) {
         return sequelize.transaction(async (transaction) => {
             const room = await this.roomRepository.get(roomId, { transaction });
